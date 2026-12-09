@@ -1,0 +1,108 @@
+{
+  "name": "fitnessApp",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/fitnessApp/src",
+  "tags": ["scope:fitness-app"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:webpack-browser",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/fitnessApp",
+        "index": "apps/fitnessApp/src/index.html",
+        "main": "apps/fitnessApp/src/main.ts",
+        "tsConfig": "apps/fitnessApp/tsconfig.app.json",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/fitnessApp/public"
+          }
+        ],
+        "styles": ["styles/tailwind.css", "apps/fitnessApp/src/styles.scss"],
+        "inlineStyleLanguage": "scss",
+        "customWebpackConfig": {
+          "path": "apps/fitnessApp/webpack.config.ts"
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "customWebpackConfig": {
+            "path": "apps/fitnessApp/webpack.prod.config.ts"
+          }
+        },
+        "development": {
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/angular:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4202,
+        "publicHost": "http://localhost:4202",
+        "headers": {
+          "Access-Control-Allow-Origin": "http://localhost:4200"
+        }
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "fitnessApp:build:production"
+        },
+        "development": {
+          "buildTarget": "fitnessApp:build:development"
+        }
+      },
+      "dependsOn": ["shell:serve"]
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "fitnessApp:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "defaultConfiguration": "production",
+      "options": {
+        "buildTarget": "fitnessApp:build",
+        "port": 4202,
+        "watch": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "fitnessApp:build:development"
+        },
+        "production": {
+          "buildTarget": "fitnessApp:build:production"
+        }
+      }
+    }
+  }
+}
